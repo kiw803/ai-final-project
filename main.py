@@ -36,7 +36,30 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if "~" in 원값:
+                시작, 끝 = 원값.split("~")
+                if (
+                    len(시작) != 5 or len(끝) != 5
+                    or 시작[2] != ":" or 끝[2] != ":"
+                    or not 시작[:2].isdigit() or not 시작[3:].isdigit()
+                    or not 끝[:2].isdigit() or not 끝[3:].isdigit()
+                ):
+                    raise ValueError
+
+                시작시, 시작분 = int(시작[:2]), int(시작[3:])
+                끝시, 끝분 = int(끝[:2]), int(끝[3:])
+                if not (
+                    0 <= 시작시 < 24 and 0 <= 끝시 < 24
+                    and 0 <= 시작분 < 60 and 0 <= 끝분 < 60
+                ):
+                    raise ValueError
+
+                경과분 = 끝시 * 60 + 끝분 - (시작시 * 60 + 시작분)
+                if 경과분 < 0:
+                    경과분 += 24 * 60
+                값 = 경과분 // 60
+            else:
+                값 = int(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
